@@ -12,6 +12,14 @@ npm-debug.log*
 
 # Environment
 .env
+.env.local
+config.local.yaml
+
+# SQLite database
+data/
+*.db
+*.db-shm
+*.db-wal
 
 # IDE
 .idea

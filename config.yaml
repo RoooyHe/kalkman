@@ -1,0 +1,128 @@
+# Kalkman 配置文件
+# 支持环境变量替换: ${ENV_VAR} 或 ${ENV_VAR:default_value}
+
+# 服务器配置
+server:
+  port: ${PORT:8733}
+  cors:
+    origin: ${CORS_ORIGIN:http://localhost:3000}
+    credentials: true
+
+# 数据库配置
+database:
+  # 数据库类型: supabase | sqlite | postgres | mysql
+  type: ${DATABASE_TYPE:supabase}
+  
+  # Supabase 配置
+  supabase:
+    url: ${SUPABASE_URL}
+    key: ${SUPABASE_KEY}
+  
+  # SQLite 配置
+  sqlite:
+    path: ${SQLITE_PATH:./data/kalkman.db}
+    # 性能优化选项
+    options:
+      busyTimeout: 5000
+      # WAL 模式提升并发性能
+      journalMode: WAL
+  
+  # PostgreSQL 配置
+  postgres:
+    host: ${DB_HOST:localhost}
+    port: ${DB_PORT:5432}
+    database: ${DB_NAME:kalkman}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+    # 连接池配置
+    pool:
+      min: ${DB_POOL_MIN:2}
+      max: ${DB_POOL_MAX:10}
+      idleTimeoutMillis: 30000
+  
+  # MySQL 配置
+  mysql:
+    host: ${DB_HOST:localhost}
+    port: ${DB_PORT:3306}
+    database: ${DB_NAME:kalkman}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    # 连接池配置
+    pool:
+      min: ${DB_POOL_MIN:2}
+      max: ${DB_POOL_MAX:10}
+      idleTimeoutMillis: 30000
+    # 字符集
+    charset: utf8mb4
+
+# 缓存配置
+cache:
+  # 用户画像缓存时间（分钟）
+  profileTTL: ${CACHE_PROFILE_TTL:30}
+  # 推荐结果缓存时间（分钟）
+  recommendationTTL: ${CACHE_RECOMMENDATION_TTL:10}
+
+# 推荐算法配置
+recommendation:
+  # 权重配置（总和应为 100）
+  weights:
+    category: 30      # 分类匹配权重
+    tags: 25          # 标签匹配权重
+    author: 15        # 作者偏好权重
+    domain: 10        # 平台偏好权重
+    duration: 10      # 时长偏好权重
+    freshness: 10     # 新鲜度权重
+  
+  # 推荐数量限制
+  limits:
+    default: 20       # 默认推荐数量
+    max: 100          # 最大推荐数量
+  
+  # 相似度阈值
+  similarity:
+    minScore: 0.3     # 最低相似度分数
+    topK: 10          # 返回 Top K 相似视频
+
+# 分析配置
+analysis:
+  # 中文分词配置
+  segmentation:
+    # 停用词过滤
+    useStopWords: true
+    # 最小词长
+    minWordLength: 2
+  
+  # 兴趣标签提取
+  interests:
+    # 最大标签数量
+    maxTags: 20
+    # 最小词频
+    minFrequency: 2
+
+# 日志配置
+logging:
+  level: ${LOG_LEVEL:info}
+  # 日志格式: json | pretty
+  format: ${LOG_FORMAT:pretty}
+  # 是否记录 SQL 查询
+  logQueries: ${LOG_QUERIES:false}
+
+# 安全配置
+security:
+  # API 限流
+  rateLimit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    windowMs: 60000   # 时间窗口（毫秒）
+    max: 100          # 最大请求数
+  
+  # CORS 白名单（逗号分隔）
+  corsWhitelist: ${CORS_WHITELIST:http://localhost:3000,http://localhost:5173}
+
+# 认证配置
+auth:
+  # JWT 密钥（生产环境必须修改）
+  jwtSecret: ${JWT_SECRET:your-secret-key-change-in-production}
+  # JWT 过期时间
+  jwtExpiresIn: ${JWT_EXPIRES_IN:7d}
+  # 认证模式: backend | supabase
+  mode: ${AUTH_MODE:backend}

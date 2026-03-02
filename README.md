@@ -28,10 +28,21 @@ Kalkman 是 Photinia 跨平台推荐系统的核心分析引擎，负责：
 ## 🏗️ 系统架构
 
 ```
-Photinia (数据采集) → Supabase (存储) → Kalkman (分析) → Kalkweb (可视化)
+Photinia (数据采集) → 数据库 (存储) → Kalkman (分析) → Kalkweb (可视化)
                                             ↓
                                     跨平台推荐注入
 ```
+
+### 数据库支持
+
+Kalkman 支持多种数据库后端，可根据需求灵活切换：
+
+- **Supabase** - 云端 PostgreSQL，内置认证和实时功能（推荐生产环境）
+- **SQLite** - 轻量级本地数据库（推荐开发环境）
+- **PostgreSQL** - 强大的开源关系型数据库
+- **MySQL** - 流行的开源关系型数据库
+
+详见 [数据库配置文档](DATABASE.md)
 
 ---
 
@@ -105,7 +116,7 @@ Photinia (数据采集) → Supabase (存储) → Kalkman (分析) → Kalkweb (
 
 - Node.js >= 18
 - npm 或 pnpm
-- Supabase 账号
+- 数据库（Supabase / SQLite / PostgreSQL / MySQL 任选其一）
 
 ### 安装依赖
 
@@ -117,10 +128,54 @@ pnpm install
 
 ### 环境配置
 
-1. 复制 `.env.example` 为 `.env`
-2. 填入 Supabase 配置：
+Kalkman 支持两种配置方式：
+
+#### 方式 1: YAML 配置（推荐）
+
+```bash
+# 复制配置模板
+cp config.example.yaml config.yaml
+
+# 编辑配置文件
+vim config.yaml
+```
+
+YAML 配置更直观、结构化，支持注释和环境变量替换：
+
+```yaml
+server:
+  port: 8733
+
+database:
+  type: sqlite  # 开发环境使用 SQLite
+  sqlite:
+    path: ./data/kalkman.db
+
+logging:
+  level: debug
+  logQueries: true
+```
+
+#### 方式 2: 环境变量
+
+```bash
+# 复制环境变量模板
+cp .env.example .env
+
+# 编辑环境变量
+vim .env
+```
+
+环境变量可以覆盖 YAML 配置，适合 Docker 和 CI/CD。
+
+详细配置说明见 [CONFIGURATION.md](CONFIGURATION.md)
+
+### 快速配置示例
+
+#### 选项 1: Supabase（推荐生产环境）
 
 ```env
+DATABASE_TYPE=supabase
 SUPABASE_URL=your_supabase_url
 SUPABASE_KEY=your_supabase_service_role_key
 PORT=8733
@@ -129,7 +184,46 @@ CORS_ORIGIN=http://localhost:3000
 
 ⚠️ **注意**: 使用 Service Role Key，不是 Anon Key
 
+#### 选项 2: SQLite（推荐开发环境）
+
+```env
+DATABASE_TYPE=sqlite
+SQLITE_PATH=./data/kalkman.db
+PORT=8733
+CORS_ORIGIN=http://localhost:3000
+```
+
+SQLite 无需额外配置，表结构会自动创建。
+
+#### 选项 3: PostgreSQL
+
+```env
+DATABASE_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=kalkman
+DB_USERNAME=postgres
+DB_PASSWORD=your_password
+PORT=8733
+CORS_ORIGIN=http://localhost:3000
+```
+
+#### 选项 4: MySQL
+
+```env
+DATABASE_TYPE=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=kalkman
+DB_USERNAME=root
+DB_PASSWORD=your_password
+PORT=8733
+CORS_ORIGIN=http://localhost:3000
+```
+
 ### 数据库初始化
+
+#### Supabase
 
 执行以下 SQL 脚本创建必要的表：
 
@@ -143,6 +237,32 @@ psql -f supabase-video-resources-table.sql
 # 3. 如果表已存在，执行迁移
 psql -f supabase-video-resources-migration.sql
 ```
+
+#### SQLite
+
+无需手动初始化，应用启动时会自动创建表结构。
+
+#### PostgreSQL
+
+```bash
+# 创建数据库
+createdb kalkman
+
+# 执行迁移脚本
+psql -U postgres -d kalkman -f migrations/postgres-schema.sql
+```
+
+#### MySQL
+
+```bash
+# 创建数据库
+mysql -u root -p -e "CREATE DATABASE kalkman CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# 执行迁移脚本
+mysql -u root -p kalkman < migrations/mysql-schema.sql
+```
+
+更多数据库配置详见 [DATABASE.md](DATABASE.md)
 
 ### 启动服务
 
